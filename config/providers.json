@@ -1,0 +1,32 @@
+{
+  "providers": [
+    {
+      "name": "crm",
+      "method": "POST",
+      "url": "http://localhost:8080/debug/sink/crm",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Notification-ID": "{{ .Job.ID }}",
+        "X-Event-Type": "{{ .Job.EventType }}"
+      },
+      "body_template": "{\"event_type\":\"{{ .Job.EventType }}\",\"business_key\":\"{{ .Job.BusinessKey }}\",\"payload\":{{ toJSON .Job.Payload }}}",
+      "timeout_ms": 3000,
+      "max_attempts": 6,
+      "initial_delay_seconds": 2,
+      "max_delay_seconds": 60,
+      "retry_status_codes": [408, 429, 500, 502, 503, 504],
+      "max_concurrency": 2,
+      "rate_limit_per_second": 5,
+      "circuit_breaker": {
+        "failure_threshold": 3,
+        "open_seconds": 20,
+        "half_open_max_requests": 1
+      },
+      "idempotency": {
+        "enabled": true,
+        "header": "X-Idempotency-Key",
+        "query_supported": false
+      }
+    }
+  ]
+}

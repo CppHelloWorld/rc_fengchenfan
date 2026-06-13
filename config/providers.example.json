@@ -1,0 +1,34 @@
+{
+  "providers": [
+    {
+      "name": "ads",
+      "method": "POST",
+      "url": "https://vendor.example.com/events/register",
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer ${SECRET_REF_IN_REAL_SYSTEM}",
+        "X-Notification-ID": "{{ .Job.ID }}"
+      },
+      "body_template": "{\"business_key\":\"{{ .Job.BusinessKey }}\",\"payload\":{{ toJSON .Job.Payload }}}",
+      "timeout_ms": 3000,
+      "max_attempts": 12,
+      "initial_delay_seconds": 60,
+      "max_delay_seconds": 3600,
+      "retry_status_codes": [408, 429, 500, 502, 503, 504],
+      "max_concurrency": 8,
+      "rate_limit_per_second": 50,
+      "circuit_breaker": {
+        "failure_threshold": 5,
+        "open_seconds": 60,
+        "half_open_max_requests": 1
+      },
+      "idempotency": {
+        "enabled": true,
+        "header": "X-Idempotency-Key",
+        "query_supported": true,
+        "query_method": "GET",
+        "query_url": "https://vendor.example.com/events/status/{{ .DeliveryKey }}"
+      }
+    }
+  ]
+}
